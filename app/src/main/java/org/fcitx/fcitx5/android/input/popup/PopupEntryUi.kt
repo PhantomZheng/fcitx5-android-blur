@@ -9,6 +9,11 @@ import android.graphics.drawable.GradientDrawable
 import android.view.ViewOutlineProvider
 import android.widget.TextView
 import org.fcitx.fcitx5.android.data.theme.Theme
+import org.fcitx.fcitx5.android.data.theme.ThemeManager
+import org.fcitx.fcitx5.android.data.theme.glass.GlassRendererFactory
+import org.fcitx.fcitx5.android.data.theme.glass.GlassSpec
+import org.fcitx.fcitx5.android.data.theme.glass.GlassStyle
+import org.fcitx.fcitx5.android.data.theme.glass.GlassVariant
 import org.fcitx.fcitx5.android.input.AutoScaleTextView
 import splitties.dimensions.dp
 import splitties.views.dsl.constraintlayout.centerHorizontally
@@ -25,6 +30,8 @@ class PopupEntryUi(override val ctx: Context, theme: Theme, keyHeight: Int, radi
 
     var lastShowTime = -1L
 
+    private val glass = GlassSpec.fromPrefs(ThemeManager.prefs)
+
     val textView = view(::AutoScaleTextView) {
         textSize = 23f
         gravity = gravityCenter
@@ -32,9 +39,18 @@ class PopupEntryUi(override val ctx: Context, theme: Theme, keyHeight: Int, radi
     }
 
     override val root = constraintLayout {
-        background = GradientDrawable().apply {
-            cornerRadius = radius
-            setColor(theme.popupBackgroundColor)
+        background = if (glass.enabled) {
+            GlassRendererFactory.create(glass).panelBackground(
+                glass,
+                GlassStyle.of(theme, GlassVariant.Normal),
+                backdrop = null,
+                radius = radius
+            )
+        } else {
+            GradientDrawable().apply {
+                cornerRadius = radius
+                setColor(theme.popupBackgroundColor)
+            }
         }
         outlineProvider = ViewOutlineProvider.BACKGROUND
         elevation = dp(2f)

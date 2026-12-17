@@ -11,6 +11,7 @@ import android.graphics.Color
 import android.graphics.ColorFilter
 import android.graphics.LinearGradient
 import android.graphics.Matrix
+import android.graphics.Outline
 import android.graphics.Paint
 import android.graphics.Path
 import android.graphics.PixelFormat
@@ -102,6 +103,22 @@ private class FrostedDrawable(
 
     override fun onBoundsChange(bounds: Rect) {
         rebuild()
+    }
+
+    /**
+     * 提供 outline，配合 `clipToOutline = true` 裁剪内容。
+     *
+     * 注意：`View.setClipToOutline` 只支持矩形、圆角矩形和椭圆，
+     * 所以这里按 [KeyShape.Form] 分别调用对应 API，而不是统一用 `setPath`。
+     */
+    override fun getOutline(outline: Outline) {
+        if (rect.isEmpty) return
+        when (shape.form) {
+            KeyShape.Form.Oval -> outline.setOval(rect)
+            KeyShape.Form.Capsule ->
+                outline.setRoundRect(rect, min(rect.width(), rect.height()) / 2f)
+            KeyShape.Form.RoundedRect -> outline.setRoundRect(rect, shape.radius)
+        }
     }
 
     private fun dp(value: Float) = value * density

@@ -9,6 +9,11 @@ import android.graphics.Rect
 import android.graphics.drawable.GradientDrawable
 import android.view.ViewOutlineProvider
 import org.fcitx.fcitx5.android.data.theme.Theme
+import org.fcitx.fcitx5.android.data.theme.ThemeManager
+import org.fcitx.fcitx5.android.data.theme.glass.GlassRendererFactory
+import org.fcitx.fcitx5.android.data.theme.glass.GlassSpec
+import org.fcitx.fcitx5.android.data.theme.glass.GlassStyle
+import org.fcitx.fcitx5.android.data.theme.glass.GlassVariant
 import org.fcitx.fcitx5.android.input.AutoScaleTextView
 import org.fcitx.fcitx5.android.input.keyboard.KeyAction
 import splitties.dimensions.dp
@@ -56,6 +61,8 @@ class PopupKeyboardUi(
     private val labels: Array<String>
 ) : PopupContainerUi(ctx, theme, outerBounds, triggerBounds, onDismissSelf) {
 
+    private val glass = GlassSpec.fromPrefs(ThemeManager.prefs)
+
     class PopupKeyUi(override val ctx: Context, val theme: Theme, val text: String) : Ui {
 
         val textView = view(::AutoScaleTextView) {
@@ -72,9 +79,18 @@ class PopupKeyboardUi(
         }
     }
 
-    private val inactiveBackground = GradientDrawable().apply {
-        cornerRadius = radius
-        setColor(theme.popupBackgroundColor)
+    private val inactiveBackground = if (glass.enabled) {
+        GlassRendererFactory.create(glass).panelBackground(
+            glass,
+            GlassStyle.of(theme, GlassVariant.Normal),
+            backdrop = null,
+            radius = radius
+        )
+    } else {
+        GradientDrawable().apply {
+            cornerRadius = radius
+            setColor(theme.popupBackgroundColor)
+        }
     }
 
     private val focusBackground = GradientDrawable().apply {

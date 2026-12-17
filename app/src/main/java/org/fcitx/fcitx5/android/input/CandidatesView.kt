@@ -21,6 +21,11 @@ import org.fcitx.fcitx5.android.daemon.FcitxConnection
 import org.fcitx.fcitx5.android.daemon.launchOnReady
 import org.fcitx.fcitx5.android.data.prefs.AppPrefs
 import org.fcitx.fcitx5.android.data.theme.Theme
+import org.fcitx.fcitx5.android.data.theme.ThemeManager
+import org.fcitx.fcitx5.android.data.theme.glass.GlassRendererFactory
+import org.fcitx.fcitx5.android.data.theme.glass.GlassSpec
+import org.fcitx.fcitx5.android.data.theme.glass.GlassStyle
+import org.fcitx.fcitx5.android.data.theme.glass.GlassVariant
 import org.fcitx.fcitx5.android.input.candidates.floating.PagedCandidatesUi
 import org.fcitx.fcitx5.android.input.preedit.PreeditUi
 import splitties.dimensions.dp
@@ -45,6 +50,8 @@ class CandidatesView(
 ) : BaseInputView(service, fcitx, theme) {
 
     private val ctx = context.withTheme(R.style.Theme_InputViewTheme)
+
+    private val glass = GlassSpec.fromPrefs(ThemeManager.prefs)
 
     private val candidatesPrefs = AppPrefs.getInstance().candidates
     private val orientation by candidatesPrefs.orientation
@@ -214,10 +221,19 @@ class CandidatesView(
 
         minWidth = dp(windowMinWidth)
         padding = dp(windowPadding)
-        background = GradientDrawable().apply {
-            setColor(theme.backgroundColor)
-            shape = GradientDrawable.RECTANGLE
-            cornerRadius = dp(windowRadius).toFloat()
+        background = if (glass.enabled) {
+            GlassRendererFactory.create(glass).panelBackground(
+                glass,
+                GlassStyle.of(theme, GlassVariant.Normal),
+                backdrop = null,
+                radius = dp(windowRadius).toFloat()
+            )
+        } else {
+            GradientDrawable().apply {
+                setColor(theme.backgroundColor)
+                shape = GradientDrawable.RECTANGLE
+                cornerRadius = dp(windowRadius).toFloat()
+            }
         }
         clipToOutline = true
         outlineProvider = ViewOutlineProvider.BACKGROUND

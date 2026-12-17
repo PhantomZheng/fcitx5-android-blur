@@ -83,6 +83,13 @@ class DeveloperFragment : PaddingPreferenceFragment() {
                 }
             })
             addPreference(MySwitchPreference(context).apply {
+                key = AppPrefs.getInstance().internal.glassDiagnostics.key
+                setTitle(R.string.glass_diagnostics)
+                setDefaultValue(false)
+                isIconSpaceReserved = false
+                isSingleLineTitle = false
+            })
+            addPreference(MySwitchPreference(context).apply {
                 key = AppPrefs.getInstance().internal.editorInfoInspector.key
                 setTitle(R.string.editor_info_inspector)
                 setDefaultValue(false)

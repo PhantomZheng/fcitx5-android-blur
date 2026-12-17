@@ -177,6 +177,8 @@
     <string name="disabled">Disabled</string>
     <string name="system_default">System default</string>
     <string name="editor_info_inspector">EditorInfo Inspector</string>
+    <string name="glass_diagnostics">Glass diagnostics</string>
+    <string name="glass_diagnostics_summary">Log window and cross-window blur state when the keyboard shows</string>
     <string name="default_">Default</string>
     <string name="saving">Saving</string>
     <string name="delete_all_pinned_items">Delete all pinned items?</string>

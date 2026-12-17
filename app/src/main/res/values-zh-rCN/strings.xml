@@ -177,6 +177,8 @@
     <string name="disabled">禁用</string>
     <string name="system_default">系统默认</string>
     <string name="editor_info_inspector">编辑器信息 (EditorInfo) 检查器</string>
+    <string name="glass_diagnostics">玻璃效果诊断</string>
+    <string name="glass_diagnostics_summary">键盘显示时输出窗口与跨窗口模糊状态到日志</string>
     <string name="default_">默认</string>
     <string name="saving">保存中</string>
     <string name="delete_all_pinned_items">要删除所有置顶条目吗？</string>
