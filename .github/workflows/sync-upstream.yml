@@ -1,0 +1,42 @@
+name: Sync upstream
+
+# 每天 UTC 19:00（北京时间次日 03:00）自动同步上游 master，也可手动触发
+on:
+  schedule:
+    - cron: '0 19 * * *'
+  workflow_dispatch:
+
+# 推送分支需要写权限；仓库 Settings → Actions → General → Workflow permissions
+# 需选择 "Read and write permissions"，否则 push 会 403
+permissions:
+  contents: write
+
+concurrency:
+  group: sync-upstream
+  cancel-in-progress: true
+
+jobs:
+  sync:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout fork
+        uses: actions/checkout@v4
+        with:
+          ref: master
+          fetch-depth: 0
+          # 同步只涉及本仓库的对象，不需要拉 submodule
+          submodules: false
+
+      - name: Sync master from upstream
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+
+          git remote add upstream https://github.com/fcitx5-android/fcitx5-android.git
+          git fetch upstream master
+
+          # master = 上游 master + 本仓库自己的少量提交（比如这个 workflow 文件），
+          # 所以用 merge 而不是 ff-only；正常情况下不会冲突
+          git merge upstream/master --no-edit
+
+          git push origin master
