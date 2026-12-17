@@ -43,6 +43,45 @@ class ThemePrefs(sharedPreferences: SharedPreferences) :
 
     val keyRippleEffect = switch(R.string.key_ripple_effect, "key_ripple_effect", false)
 
+    //region Liquid Glass
+
+    /**
+     * 静态磨砂。开关命名刻意与实现解耦：将来换成真模糊时，
+     * 这里只改 [org.fcitx.fcitx5.android.data.theme.glass.GlassMode]，不动 UI。
+     */
+    val staticFrosted = switch(
+        R.string.static_frosted, "static_frosted", false,
+        summary = R.string.static_frosted_summary
+    )
+
+    /** 按键按压动效（缩放 + 回弹）。 */
+    val keyPressAnimation = switch(
+        R.string.key_press_animation, "key_press_animation", true
+    )
+
+    /** 模糊半径。静态磨砂下映射为高光与内阴影的柔和程度。 */
+    val glassBlurRadius = int(
+        R.string.glass_blur_radius, "glass_blur_radius",
+        12, 0, 40, "px",
+        enableUiOn = { staticFrosted.getValue() }
+    )
+
+    /** 玻璃透明度，百分比。 */
+    val glassOpacity = int(
+        R.string.glass_opacity, "glass_opacity",
+        18, 0, 100, "%",
+        enableUiOn = { staticFrosted.getValue() }
+    )
+
+    /** 高光强度，百分比。 */
+    val glassHighlightIntensity = int(
+        R.string.glass_highlight_intensity, "glass_highlight_intensity",
+        60, 0, 100, "%",
+        enableUiOn = { staticFrosted.getValue() }
+    )
+
+    //endregion
+
     val keyHorizontalMargin: ManagedPreference.PInt
     val keyHorizontalMarginLandscape: ManagedPreference.PInt
 

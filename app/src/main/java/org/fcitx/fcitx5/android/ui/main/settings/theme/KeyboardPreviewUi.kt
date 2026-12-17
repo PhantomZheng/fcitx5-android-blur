@@ -20,6 +20,10 @@ import org.fcitx.fcitx5.android.data.prefs.AppPrefs
 import org.fcitx.fcitx5.android.data.prefs.ManagedPreference
 import org.fcitx.fcitx5.android.data.theme.Theme
 import org.fcitx.fcitx5.android.data.theme.ThemeManager
+import org.fcitx.fcitx5.android.data.theme.glass.GlassRendererFactory
+import org.fcitx.fcitx5.android.data.theme.glass.GlassSpec
+import org.fcitx.fcitx5.android.data.theme.glass.GlassStyle
+import org.fcitx.fcitx5.android.data.theme.glass.GlassVariant
 import org.fcitx.fcitx5.android.data.theme.ThemePrefs.NavbarBackground
 import org.fcitx.fcitx5.android.input.keyboard.TextKeyboard
 import org.fcitx.fcitx5.android.utils.navbarFrameHeight
@@ -75,6 +79,8 @@ class KeyboardPreviewUi(override val ctx: Context, val theme: Theme) : Ui {
 
     private val navbarBackground = ThemeManager.prefs.navbarBackground
     private val keyBorder by ThemeManager.prefs.keyBorder
+
+    private val glass = GlassSpec.fromPrefs(ThemeManager.prefs)
 
     private val navbarBkgChangeListener = ManagedPreference.OnChangeListener<Any> { _, _ ->
         recalculateSize()
@@ -180,7 +186,17 @@ class KeyboardPreviewUi(override val ctx: Context, val theme: Theme) : Ui {
     }
 
     fun setTheme(theme: Theme, background: Drawable? = null) {
-        setBackground(background ?: theme.backgroundDrawable(keyBorder))
+        val backdrop = background ?: theme.backgroundDrawable(keyBorder)
+        if (glass.enabled) {
+            bkg.imageDrawable = GlassRendererFactory.create(glass).panelBackground(
+                glass,
+                GlassStyle.of(theme, GlassVariant.Normal),
+                backdrop,
+                radius = ctx.dp(ThemeManager.prefs.keyRadius.getValue().toFloat())
+            )
+        } else {
+            setBackground(backdrop)
+        }
         if (this::fakeKeyboardWindow.isInitialized) {
             fakeInputView.removeView(fakeKeyboardWindow)
         }

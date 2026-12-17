@@ -25,6 +25,10 @@ import org.fcitx.fcitx5.android.data.prefs.AppPrefs
 import org.fcitx.fcitx5.android.data.prefs.ManagedPreferenceProvider
 import org.fcitx.fcitx5.android.data.theme.Theme
 import org.fcitx.fcitx5.android.data.theme.ThemeManager
+import org.fcitx.fcitx5.android.data.theme.glass.GlassRendererFactory
+import org.fcitx.fcitx5.android.data.theme.glass.GlassSpec
+import org.fcitx.fcitx5.android.data.theme.glass.GlassStyle
+import org.fcitx.fcitx5.android.data.theme.glass.GlassVariant
 import org.fcitx.fcitx5.android.input.bar.KawaiiBarComponent
 import org.fcitx.fcitx5.android.input.broadcast.InputBroadcaster
 import org.fcitx.fcitx5.android.input.broadcast.PreeditEmptyStateComponent
@@ -75,6 +79,9 @@ class InputView(
 ) : BaseInputView(service, fcitx, theme) {
 
     private val keyBorder by ThemeManager.prefs.keyBorder
+
+    /** 液态玻璃参数快照，构建时解析一次。 */
+    private val glass = GlassSpec.fromPrefs(ThemeManager.prefs)
 
     private val customBackground = imageView {
         scaleType = ImageView.ScaleType.CENTER_CROP
@@ -222,7 +229,16 @@ class InputView(
 
         broadcaster.onImeUpdate(fcitx.runImmediately { inputMethodEntryCached })
 
-        customBackground.imageDrawable = theme.backgroundDrawable(keyBorder)
+        customBackground.imageDrawable = if (glass.enabled) {
+            GlassRendererFactory.create(glass).panelBackground(
+                glass,
+                GlassStyle.of(theme, GlassVariant.Normal),
+                backdrop = theme.backgroundDrawable(keyBorder),
+                radius = dp(ThemeManager.prefs.keyRadius.getValue().toFloat())
+            )
+        } else {
+            theme.backgroundDrawable(keyBorder)
+        }
 
         keyboardView = constraintLayout {
             // allow MotionEvent to be delivered to keyboard while pressing on padding views.

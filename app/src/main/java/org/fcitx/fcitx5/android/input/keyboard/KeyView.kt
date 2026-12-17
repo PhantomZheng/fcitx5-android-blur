@@ -18,6 +18,8 @@ import android.graphics.drawable.RippleDrawable
 import android.graphics.drawable.StateListDrawable
 import android.util.TypedValue
 import android.view.View
+import android.view.animation.DecelerateInterpolator
+import android.view.animation.OvershootInterpolator
 import android.widget.ImageView
 import androidx.annotation.ColorInt
 import androidx.annotation.DrawableRes
@@ -28,6 +30,11 @@ import org.fcitx.fcitx5.android.R
 import org.fcitx.fcitx5.android.data.theme.Theme
 import org.fcitx.fcitx5.android.data.theme.ThemeManager
 import org.fcitx.fcitx5.android.data.theme.ThemePrefs.PunctuationPosition
+import org.fcitx.fcitx5.android.data.theme.glass.GlassRendererFactory
+import org.fcitx.fcitx5.android.data.theme.glass.GlassSpec
+import org.fcitx.fcitx5.android.data.theme.glass.GlassStyle
+import org.fcitx.fcitx5.android.data.theme.glass.GlassVariant
+import org.fcitx.fcitx5.android.data.theme.glass.KeyShape
 import org.fcitx.fcitx5.android.input.AutoScaleTextView
 import org.fcitx.fcitx5.android.input.keyboard.KeyDef.Appearance.Border
 import org.fcitx.fcitx5.android.input.keyboard.KeyDef.Appearance.Variant
@@ -76,6 +83,12 @@ abstract class KeyView(ctx: Context, val theme: Theme, val def: KeyDef.Appearanc
         vMargin = if (def.margin) dp(vMarginPref.getValue()) else 0
     }
 
+    /** 液态玻璃参数快照，构建时解析一次，绘制阶段不再读取 SharedPreferences。 */
+    private val glass = GlassSpec.fromPrefs(ThemeManager.prefs)
+    private val glassRenderer by lazy { GlassRendererFactory.create(glass) }
+    private val pressAnimation = ThemeManager.prefs.keyPressAnimation.getValue()
+    private var lastPressed = false
+
     private val cachedLocation = intArrayOf(0, 0)
     private val cachedBounds = Rect()
     private var boundsValid = false
@@ -118,7 +131,17 @@ abstract class KeyView(ctx: Context, val theme: Theme, val def: KeyDef.Appearanc
             id = def.viewId
         }
         // key border
-        if ((bordered && def.border != Border.Off) || def.border == Border.On) {
+        if (glass.enabled && def.border != Border.Off) {
+            // 液态玻璃：按键统一使用玻璃材质，忽略 border / borderStroke 设置
+            appearanceView.background = glassRenderer.keyBackground(
+                glass,
+                GlassStyle.of(theme, def.variant.toGlassVariant()),
+                KeyShape(radius = radius, hInset = hMargin, vInset = vMargin)
+            )
+            // foreground: press highlight or ripple
+            setupPressHighlight()
+        } else if ((bordered && def.border != Border.Off) || def.border == Border.On) {
+
             val bkgColor = when (def.variant) {
                 Variant.Normal, Variant.AltForeground -> theme.keyBackgroundColor
                 Variant.Alternative -> theme.altKeyBackgroundColor
@@ -174,13 +197,37 @@ abstract class KeyView(ctx: Context, val theme: Theme, val def: KeyDef.Appearanc
     }
 
     private fun highlightMaskDrawable(@ColorInt color: Int): Drawable {
-        return if (bordered) insetRadiusDrawable(hMargin, vMargin, radius, color)
+        return if (bordered || glass.enabled) insetRadiusDrawable(hMargin, vMargin, radius, color)
         else InsetDrawable(ColorDrawable(color), hMargin, vMargin, hMargin, vMargin)
     }
 
     override fun setEnabled(enabled: Boolean) {
         super.setEnabled(enabled)
         appearanceView.alpha = if (enabled) 1f else styledFloat(android.R.attr.disabledAlpha)
+    }
+
+    /**
+     * 按键动效：按下时缩到 0.96，抬起时用 Overshoot 回弹。
+     *
+     * 作用在 appearanceView 上而不是 KeyView 自身，后者是手势接收者，
+     * 缩放它会连带改变触摸区域。
+     */
+    override fun drawableStateChanged() {
+        super.drawableStateChanged()
+        // 该方法可能在父类构造期间被调用，此时字段尚未初始化，
+        // pressAnimation 默认为 false，会在这里直接返回
+        if (!pressAnimation) return
+        val pressed = isPressed
+        if (pressed == lastPressed) return
+        lastPressed = pressed
+        appearanceView.animate()
+            .scaleX(if (pressed) 0.96f else 1f)
+            .scaleY(if (pressed) 0.96f else 1f)
+            .setDuration(if (pressed) 80L else 200L)
+            .setInterpolator(
+                if (pressed) DecelerateInterpolator() else OvershootInterpolator(1.8f)
+            )
+            .start()
     }
 
     fun updateBounds() {
@@ -210,7 +257,7 @@ abstract class KeyView(ctx: Context, val theme: Theme, val def: KeyDef.Appearanc
     }
 
     override fun onSizeChanged(w: Int, h: Int, oldw: Int, oldh: Int) {
-        if (bordered) return
+        if (bordered || glass.enabled) return
         when (def.viewId) {
             R.id.button_space -> {
                 val bkgRadius = dp(3f)
@@ -450,4 +497,10 @@ class ImageTextKeyView(ctx: Context, theme: Theme, def: KeyDef.Appearance.ImageT
     override fun onConfigurationChanged(newConfig: Configuration) {
         updateMargins(newConfig.orientation)
     }
+}
+
+private fun Variant.toGlassVariant(): GlassVariant = when (this) {
+    Variant.Normal, Variant.AltForeground -> GlassVariant.Normal
+    Variant.Alternative -> GlassVariant.Alternative
+    Variant.Accent -> GlassVariant.Accent
 }

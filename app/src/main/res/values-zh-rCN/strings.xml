@@ -104,6 +104,12 @@
     <string name="input_method_options">输入法设置</string>
     <string name="theme">主题</string>
     <string name="key_ripple_effect">启用按键水波纹特效</string>
+    <string name="static_frosted">静态磨砂</string>
+    <string name="static_frosted_summary">为键盘应用静态磨砂玻璃效果</string>
+    <string name="key_press_animation">按键动效</string>
+    <string name="glass_blur_radius">模糊半径</string>
+    <string name="glass_opacity">玻璃透明度</string>
+    <string name="glass_highlight_intensity">高光强度</string>
     <string name="key_border">启用按键边框</string>
     <string name="brightness">亮度</string>
     <string name="key_radius">按键圆角半径</string>

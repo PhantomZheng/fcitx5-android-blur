@@ -104,6 +104,12 @@
     <string name="input_method_options">Input Method Options</string>
     <string name="theme">Theme</string>
     <string name="key_ripple_effect">Enable key ripple effect</string>
+    <string name="static_frosted">Static frosted glass</string>
+    <string name="static_frosted_summary">Apply a frosted glass effect to the keyboard</string>
+    <string name="key_press_animation">Key press animation</string>
+    <string name="glass_blur_radius">Glass blur radius</string>
+    <string name="glass_opacity">Glass opacity</string>
+    <string name="glass_highlight_intensity">Highlight intensity</string>
     <string name="key_border">Enable key border</string>
     <string name="brightness">Brightness</string>
     <string name="key_radius">Key radius</string>
